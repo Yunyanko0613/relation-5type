@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>人間関係タイプ診断（5段階式）</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    :root {
+      --bg: #020617;
+      --card: #020617;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56,189,248,0.18);
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --border: #1f2937;
+      --danger: #f97373;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #1e293b 0, #020617 45%, #020617 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 12px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 860px;
+      background: linear-gradient(145deg, rgba(15,23,42,0.96), rgba(15,23,42,0.98));
+      border-radius: 24px;
+      border: 1px solid rgba(148,163,184,0.28);
+      box-shadow:
+        0 24px 80px rgba(0,0,0,0.7),
+        0 0 0 1px rgba(15,23,42,0.9);
+      padding: 22px 22px 26px;
+      position: relative;
+      overflow: hidden;
+      backdrop-filter: blur(16px);
+    }
+
+    .app::before {
+      content: "";
+      position: absolute;
+      inset: -30%;
+      background:
+        radial-gradient(circle at 0% 0%, rgba(56,189,248,0.16) 0, transparent 55%),
+        radial-gradient(circle at 100% 0%, rgba(96,165,250,0.12) 0, transparent 50%),
+        radial-gradient(circle at 50% 120%, rgba(129,140,248,0.16) 0, transparent 55%);
+      opacity: 0.7;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    h1 {
+      font-size: 1.4rem;
+      margin: 0 0 4px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #e5e7eb;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    h1 span.badge {
+      font-size: 0.7rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(148,163,184,0.5);
+      text-transform: none;
+      letter-spacing: 0;
+      color: var(--muted);
+      background: rgba(15,23,42,0.9);
+    }
+
+    .subtitle {
+      margin-bottom: 18px;
+      font-size: 0.9rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .progress-label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .progress {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(15,23,42,0.9);
+      border: 1px solid rgba(30,64,175,0.7);
+      overflow: hidden;
+      margin-bottom: 16px;
+      position: relative;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, #38bdf8, #22c55e);
+      box-shadow: 0 0 16px rgba(56,189,248,0.7);
+      transition: width 0.35s ease;
+    }
+
+    .scale-legend {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .scale-legend strong {
+      color: #e5e7eb;
+    }
+
+    .table-wrapper {
+      max-height: 420px;
+      overflow: auto;
+      border-radius: 16px;
+      border: 1px solid rgba(148,163,184,0.35);
+      background: rgba(15,23,42,0.96);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 640px;
+      font-size: 0.86rem;
+    }
+
+    thead {
+      position: sticky;
+      top: 0;
+      background: rgba(15,23,42,0.98);
+      z-index: 1;
+    }
+
+    th, td {
+      padding: 8px 10px;
+      border-bottom: 1px solid rgba(30,41,59,0.7);
+    }
+
+    th {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: #9ca3af;
+      text-align: center;
+    }
+
+    th:first-child {
+      text-align: left;
+      width: 55%;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .q-label {
+      font-weight: 500;
+      color: #e5e7eb;
+    }
+
+    .q-index {
+      font-size: 0.7rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(56,189,248,0.13);
+      color: #bae6fd;
+      border: 1px solid rgba(56,189,248,0.5);
+      margin-right: 6px;
+    }
+
+    .scale-cell {
+      text-align: center;
+    }
+
+    .scale-input {
+      display: none;
+    }
+
+    .scale-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(148,163,184,0.6);
+      background: rgba(15,23,42,0.96);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-size: 0.7rem;
+      color: rgba(148,163,184,0.85);
+    }
+
+    .scale-dot:hover {
+      border-color: rgba(56,189,248,0.9);
+      box-shadow: 0 0 10px rgba(56,189,248,0.4);
+      transform: translateY(-1px);
+    }
+
+    .scale-input:checked + .scale-dot {
+      border-color: rgba(56,189,248,1);
+      background: radial-gradient(circle at 30% 0, rgba(56,189,248,0.26), rgba(15,23,42,1));
+      color: #e5f2ff;
+      box-shadow: 0 0 16px rgba(56,189,248,0.6);
+      font-weight: 600;
+    }
+
+    .footer {
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .btn-primary {
+      border: none;
+      border-radius: 999px;
+      padding: 9px 18px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      background: radial-gradient(circle at 0 0, #38bdf8, #0ea5e9);
+      color: #0b1120;
+      box-shadow:
+        0 14px 30px rgba(15,23,42,0.75),
+        0 0 28px rgba(56,189,248,0.5);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
+      white-space: nowrap;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px) scale(1.01);
+      filter: brightness(1.05);
+      box-shadow:
+        0 18px 42px rgba(15,23,42,0.9),
+        0 0 32px rgba(56,189,248,0.85);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: 0.78rem;
+      border: 1px solid rgba(148,163,184,0.75);
+      color: var(--muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      border-color: rgba(248,250,252,0.9);
+      color: #e5e7eb;
+      background: rgba(15,23,42,0.9);
+    }
+
+    .helper-text {
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .helper-text strong {
+      color: #e5e7eb;
+    }
+
+    .error {
+      font-size: 0.76rem;
+      color: var(--danger);
+      margin-top: 4px;
+    }
+
+    .result {
+      margin-top: 16px;
+      border-radius: 18px;
+      border: 1px solid rgba(148,163,184,0.6);
+      padding: 12px 12px 11px;
+      background: radial-gradient(circle at 0 0, rgba(56,189,248,0.18), rgba(15,23,42,1));
+      display: none;
+    }
+
+    .result-tag {
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(148,163,184,0.7);
+      color: #dbeafe;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .result-title {
+      font-size: 1.1rem;
+      margin-bottom: 4px;
+    }
+
+    .result-subtitle {
+      font-size: 0.84rem;
+      margin-bottom: 6px;
+      color: #bfdbfe;
+    }
+
+    .result-description {
+      font-size: 0.84rem;
+      margin-bottom: 8px;
+      color: #e5e7eb;
+      line-height: 1.6;
+    }
+
+    .advice-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: #a5b4fc;
+      margin-bottom: 2px;
+    }
+
+    .advice-list {
+      font-size: 0.8rem;
+      padding-left: 18px;
+      margin: 0;
+      color: #c7d2fe;
+    }
+
+    .advice-list li {
+      margin-bottom: 2px;
+    }
+
+    @media (max-width: 720px) {
+      .app {
+        padding: 18px 12px 20px;
+        border-radius: 18px;
+      }
+      h1 {
+        font-size: 1.15rem;
+        flex-wrap: wrap;
+      }
+      .subtitle {
+        font-size: 0.82rem;
+      }
+      table {
+        min-width: 560px;
+        font-size: 0.8rem;
+      }
+      th, td {
+        padding: 7px 8px;
+      }
+      .btn-primary {
+        width: 100%;
+        justify-content: center;
+      }
+      .footer {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .helper-text {
+        text-align: left;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>
+      人間関係タイプ診断
+      <span class="badge">5段階で答えるバージョン</span>
+    </h1>
+    <p class="subtitle">
+      「普段の自分にどれくらい当てはまるか」を
+      <strong>5段階（全くそう思わない〜とてもそう思う）</strong>
+      で答えてください。感覚でOKです。
+    </p>
+
+    <div class="progress-label">
+      <span>設問：全 <span id="totalQuestionsLabel"></span> 問</span>
+      <span id="answeredLabel"></span>
+    </div>
+    <div class="progress">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <div class="scale-legend">
+      <span><strong>1</strong> 全くそう思わない</span>
+      <span><strong>2</strong> あまりそう思わない</span>
+      <span><strong>3</strong> どちらともいえない</span>
+      <span><strong>4</strong> まあそう思う</span>
+      <span><strong>5</strong> とてもそう思う</span>
+    </div>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>設問</th>
+            <th>1</th>
+            <th>2</th>
+            <th>3</th>
+            <th>4</th>
+            <th>5</th>
+          </tr>
+        </thead>
+        <tbody id="questionTableBody"></tbody>
+      </table>
+    </div>
+
+    <div class="footer">
+      <button class="btn-primary" id="submitBtn">
+        診断結果を見る
+        <span>→</span>
+      </button>
+      <div>
+        <button class="btn-secondary" id="resetBtn" type="button">
+          リセットしてやり直す
+        </button>
+        <div class="helper-text">
+          <strong>直感でOK。</strong> 迷ったら「3：どちらともいえない」を選んでください。
+        </div>
+        <div class="error" id="errorMsg"></div>
+      </div>
+    </div>
+
+    <div class="result" id="resultBox">
+      <div class="result-tag">
+        あなたの人間関係タイプ
+      </div>
+      <div class="result-title" id="resultTitle"></div>
+      <div class="result-subtitle" id="resultShortLabel"></div>
+      <div class="result-description" id="resultDescription"></div>
+      <div class="advice-title">RELATIONSHIP TIPS</div>
+      <ul class="advice-list" id="resultAdvice"></ul>
+    </div>
+  </div>
+
+  <script>
+    // 5段階式の設問（「そう思う度合い」で回答）
+    const questions = [
+      {
+        text: "人が迷っているとき、自然と「じゃあこうしようか」と方向性を示すことが多い。",
+        type: "leader"
+      },
+      {
+        text: "誰かの悩みを聞くときは、解決策よりもまず気持ちに寄り添いたいと思う。",
+        type: "supporter"
+      },
+      {
+        text: "場の空気が重いと、つい冗談や明るい話題で和ませようとしてしまう。",
+        type: "mood"
+      },
+      {
+        text: "一人の時間や、自分の世界に集中できる時間がないとかなり疲れる。",
+        type: "creator"
+      },
+      {
+        text: "グループで動くとき、スケジュールや役割分担を考えるのが苦ではない。",
+        type: "leader"
+      },
+      {
+        text: "相手の表情や声のトーンから、その人の本音をけっこう読み取れるほうだ。",
+        type: "supporter"
+      },
+      {
+        text: "初対面の人とも、わりとすぐにフランクな雰囲気で話せるほうだと思う。",
+        type: "mood"
+      },
+      {
+        text: "少人数や深い関係の友人と、じっくり話す時間のほうが落ち着く。",
+        type: "creator"
+      },
+      {
+        text: "話が脱線しても、全体を見て「今どこまで進んでるか」を把握しておきたい。",
+        type: "leader"
+      },
+      {
+        text: "誰かが傷ついていないか、場の雰囲気の「安心感」をつい気にしてしまう。",
+        type: "supporter"
+      },
+      {
+        text: "自分が盛り上げ役になることで、みんなが楽しそうならそれでうれしい。",
+        type: "mood"
+      },
+      {
+        text: "自分のこだわりや感性を理解してくれる少数の人がいれば十分だと感じる。",
+        type: "creator"
+      }
+    ];
+
+    const resultTypes = {
+      leader: {
+        title: "リーダータイプ",
+        shortLabel: "方向性を示し、みんなを前に進める存在",
+        description:
+          "物事を整理して進めるのが得意なあなた。人間関係でも「この人がいると助かる」と感じられることが多いタイプです。人の意見を大事にしながら、全体のバランスを見て動ける力があります。",
+        advice: [
+          "すべてを背負い込まず、ときには他の人に任せる練習もしてみましょう。",
+          "弱さや迷いを共有することも、信頼関係を深める大切な一歩です。",
+          "一人で決めるより、プロセスを一緒に楽しむ感覚を意識すると気持ちがラクになります。"
+        ]
+      },
+      supporter: {
+        title: "サポータータイプ",
+        shortLabel: "安心感とやさしさで支える聞き役のプロ",
+        description:
+          "相手の気持ちに寄り添うことが自然にできるあなた。人から相談されることも多く、「話してよかった」と思われやすいタイプです。さりげない気配りで、周りに安心感を広げています。",
+        advice: [
+          "「相手を大切にする」のと同じくらい「自分を大切にする」時間も確保してみましょう。",
+          "頼られることが多い分、無理を感じたときは小さなNOから伝えてみてください。",
+          "自分の気持ちを言葉にして受け止めてもらう経験が、さらに良い関係を増やしてくれます。"
+        ]
+      },
+      mood: {
+        title: "ムードメーカータイプ",
+        shortLabel: "場を明るくし、人と人をつなぐ潤滑油",
+        description:
+          "雰囲気づくりやノリのよさで場をあたためるあなた。緊張をほぐしたり、距離を縮めたりする力があり、多くの人にとって話しかけやすい存在です。人と一緒にいる時間からエネルギーをもらうことも多いでしょう。",
+        advice: [
+          "「楽しませなきゃ」と感じたときは、一度深呼吸して自分のペースを取り戻してみてください。",
+          "本音や弱さを見せても、離れていかない人たちを大事にしていくと心がラクになります。",
+          "一対一でゆっくり話す時間を増やすと、より深い信頼関係が育ちやすくなります。"
+        ]
+      },
+      creator: {
+        title: "クリエイタータイプ",
+        shortLabel: "マイペースに深くつながるこだわり派",
+        description:
+          "一人の時間や、自分の世界を大切にするあなた。少人数と深く付き合いたいタイプで、感性や価値観が合う人との関係を長く育てていく傾向があります。独自の視点で周りに新しい気づきを与えることも多いでしょう。",
+        advice: [
+          "「社交的じゃない＝ダメ」ではありません。自分に合った関わり方を選んでOKだと認めてあげましょう。",
+          "安心できる相手に、考えていることを少し長めに話す練習をしてみると理解者が増えます。",
+          "オンラインとオフラインを組み合わせて、自分のペースでつながれるコミュニティを探してみてください。"
+        ]
+      }
+    };
+
+    const questionTableBody = document.getElementById("questionTableBody");
+    const totalQuestionsLabel = document.getElementById("totalQuestionsLabel");
+    const answeredLabel = document.getElementById("answeredLabel");
+    const progressBar = document.getElementById("progressBar");
+    const errorMsg = document.getElementById("errorMsg");
+    const resultBox = document.getElementById("resultBox");
+    const resultTitle = document.getElementById("resultTitle");
+    const resultShortLabel = document.getElementById("resultShortLabel");
+    const resultDescription = document.getElementById("resultDescription");
+    const resultAdvice = document.getElementById("resultAdvice");
+    const submitBtn = document.getElementById("submitBtn");
+    const resetBtn = document.getElementById("resetBtn");
+
+    function renderQuestions() {
+      questionTableBody.innerHTML = "";
+      questions.forEach((q, index) => {
+        const tr = document.createElement("tr");
+
+        const textTd = document.createElement("td");
+        const spanIndex = document.createElement("span");
+        spanIndex.className = "q-index";
+        spanIndex.textContent = `Q${index + 1}`;
+        const spanLabel = document.createElement("span");
+        spanLabel.className = "q-label";
+        spanLabel.textContent = q.text;
+        textTd.appendChild(spanIndex);
+        textTd.appendChild(spanLabel);
+        tr.appendChild(textTd);
+
+        for (let value = 1; value <= 5; value++) {
+          const td = document.createElement("td");
+          td.className = "scale-cell";
+
+          const input = document.createElement("input");
+          input.type = "radio";
+          input.className = "scale-input";
+          input.name = `q${index}`;
+          input.id = `q${index}_v${value}`;
+          input.value = String(value);
+
+          const label = document.createElement("label");
+          label.className = "scale-dot";
+          label.setAttribute("for", input.id);
+          label.textContent = value;
+
+          td.appendChild(input);
+          td.appendChild(label);
+          tr.appendChild(td);
+        }
+
+        questionTableBody.appendChild(tr);
+      });
+
+      totalQuestionsLabel.textContent = questions.length;
+      updateProgress();
+    }
+
+    function getAnsweredCount() {
+      let count = 0;
+      questions.forEach((_, index) => {
+        const selected = document.querySelector(`input[name="q${index}"]:checked`);
+        if (selected) count++;
+      });
+      return count;
+    }
+
+    function updateProgress() {
+      const answered = getAnsweredCount();
+      const total = questions.length;
+      const percent = total === 0 ? 0 : (answered / total) * 100;
+      answeredLabel.textContent = `回答済み：${answered} / ${total}`;
+      progressBar.style.width = percent + "%";
+    }
+
+    function calculateResult() {
+      const scores = { leader: 0, supporter: 0, mood: 0, creator: 0 };
+
+      for (let i = 0; i < questions.length; i++) {
+        const selected = document.querySelector(`input[name="q${i}"]:checked`);
+        if (!selected) {
+          return { error: true, missingIndex: i };
+        }
+        const value = parseInt(selected.value, 10); // 1〜5
+        const type = questions[i].type;
+        scores[type] += value;
+      }
+
+      let bestType = null;
+      let bestScore = -Infinity;
+      for (const [type, score] of Object.entries(scores)) {
+        if (score > bestScore) {
+          bestScore = score;
+          bestType = type;
+        }
+      }
+      return { error: false, bestType, scores };
+    }
+
+    function showResult(typeKey) {
+      const type = resultTypes[typeKey];
+      if (!type) return;
+
+      resultTitle.textContent = type.title;
+      resultShortLabel.textContent = type.shortLabel;
+      resultDescription.textContent = type.description;
+
+      resultAdvice.innerHTML = "";
+      type.advice.forEach(a => {
+        const li = document.createElement("li");
+        li.textContent = a;
+        resultAdvice.appendChild(li);
+      });
+
+      resultBox.style.display = "block";
+    }
+
+    function resetQuiz() {
+      questions.forEach((_, index) => {
+        const inputs = document.querySelectorAll(`input[name="q${index}"]`);
+        inputs.forEach(i => (i.checked = false));
+      });
+      errorMsg.textContent = "";
+      resultBox.style.display = "none";
+      updateProgress();
+    }
+
+    document.addEventListener("change", (e) => {
+      if (e.target && e.target.classList.contains("scale-input")) {
+        updateProgress();
+        errorMsg.textContent = "";
+      }
+    });
+
+    submitBtn.addEventListener("click", () => {
+      const res = calculateResult();
+      if (res.error) {
+        const num = res.missingIndex + 1;
+        errorMsg.textContent = `Q${num} が未回答です。すべての質問に答えてから診断してください。`;
+        resultBox.style.display = "none";
+        const rows = document.querySelectorAll("#questionTableBody tr");
+        const row = rows[res.missingIndex];
+        if (row) {
+          row.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+        return;
+      }
+      errorMsg.textContent = "";
+      showResult(res.bestType);
+      resultBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+
+    resetBtn.addEventListener("click", () => {
+      resetQuiz();
+    });
+
+    renderQuestions();
+  </script>
+</body>
+</html>
